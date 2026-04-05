@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>IAM EXAMINATIN 05.04.2026</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;}
+#box{width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+.option{display:block;margin:8px;text-align:left;}
+#timer{font-size:20px;color:red;font-weight:bold;}
+button{padding:10px 20px;margin:10px;}
+</style>
+
+<script>
+
+// 🔗 ADD YOUR GOOGLE APPS SCRIPT URL
+const API="https://script.google.com/macros/s/AKfycbz5tC-Lmb00TgTP_MXC_qKiDGNvqNQfv-BCloN8ckbrPzYJqwyEFY4sVBBTSoLX23-1/exec";
+
+// TIMER (40 minutes)
+let timeLeft=2400;
+
+// DATA
+let questions=[];
+let answers={};
+let current=0;
+let regNumber="";
+let timerInterval;
+let violation=false;
+
+// ✅ FIXED QUESTIONS ARRAY (NO DOUBLE ARRAY)
+let allQuestions = [
+  {"q":"What is C?","options":["Operating system","Programming language","Database","Compiler"],"answer":"Programming language"},
+  {"q":"Who developed C language?","options":["Dennis Ritchie","James Gosling","Bjarne Stroustrup","Guido van Rossum"],"answer":"Dennis Ritchie"},
+  {"q":"C language was developed at?","options":["Microsoft","Bell Labs","Google","IBM"],"answer":"Bell Labs"},
+  {"q":"Which symbol is used to end a statement in C?","options":[":",";","{}","."],"answer":";"},
+  {"q":"Which function is used to print output in C?","options":["print()","cout","printf()","echo()"],"answer":"printf()"},
+  {"q":"Which function is used to take input in C?","options":["input()","scanf()","cin","get()"],"answer":"scanf()"},
+  {"q":"Which header file is required for printf()?","options":["math.h","stdio.h","conio.h","stdlib.h"],"answer":"stdio.h"},
+  {"q":"Which is a valid keyword in C?","options":["var","int","define","include"],"answer":"int"},
+  {"q":"Which of the following is a character constant?","options":["'A'","\"A\"","A","12"],"answer":"'A'"},
+  {"q":"Which of the following is an integer constant?","options":["12.5","'12'","12","\"12\""],"answer":"12"},
+  {"q":"Which of the following is a real constant?","options":["10","10.5","'10'","\"10\""],"answer":"10.5"},
+  {"q":"Which is a valid variable name?","options":["1num","num_1","num-1","num 1"],"answer":"num_1"},
+  {"q":"Which keyword is used to declare a variable?","options":["var","int","let","define"],"answer":"int"},
+  {"q":"What is the default return type of main()?","options":["void","int","float","char"],"answer":"int"},
+  {"q":"Which operator is used for addition?","options":["+","-","*","/"],"answer":"+"},
+  {"q":"Which operator has highest precedence?","options":["+","*","/","()"],"answer":"()"},
+  {"q":"Which is used for comments in C?","options":["//","/* */","#","--"],"answer":"/* */"},
+  {"q":"Which data type is used for decimal values?","options":["int","char","float","double"],"answer":"float"},
+  {"q":"Which is a logical operator?","options":["+","&&","=","/"],"answer":"&&"},
+  {"q":"Which operator is used for assignment?","options":["==","=","!=","<="],"answer":"="},
+  {"q":"Which control structure is used for decision making?","options":["if","for","while","goto"],"answer":"if"},
+  {"q":"Which statement is used for multiple conditions?","options":["if","switch","while","for"],"answer":"switch"},
+  {"q":"Which loop executes at least once?","options":["for","while","do-while","if"],"answer":"do-while"},
+  {"q":"Which loop is best for known iterations?","options":["while","for","do-while","switch"],"answer":"for"},
+  {"q":"Which keyword breaks a loop?","options":["exit","stop","break","end"],"answer":"break"},
+  {"q":"Which keyword skips iteration?","options":["skip","continue","pass","break"],"answer":"continue"},
+  {"q":"Which operator is used in if condition?","options":["=","==","+","/"],"answer":"=="},
+  {"q":"Which is relational operator?","options":["+","-","<","*"],"answer":"<"},
+  {"q":"Which is NOT a loop?","options":["for","while","repeat","do-while"],"answer":"repeat"},
+  {"q":"What is function in C?","options":["Variable","Block of code","Operator","Loop"],"answer":"Block of code"},
+  {"q":"Which keyword is used to return value from function?","options":["exit","break","return","stop"],"answer":"return"},
+  {"q":"Which is used to declare function?","options":["prototype","definition","declaration","call"],"answer":"declaration"},
+  {"q":"Which concept passes copy of value?","options":["Call by reference","Call by value","Pointer","Loop"],"answer":"Call by value"},
+  {"q":"Which concept passes address?","options":["Call by value","Call by reference","Loop","Array"],"answer":"Call by reference"},
+  {"q":"What is pointer?","options":["Variable storing value","Variable storing address","Function","Loop"],"answer":"Variable storing address"},
+  {"q":"Which symbol is used for pointer?","options":["&","*","#","@"],"answer":"*"},
+  {"q":"Which operator gives address of variable?","options":["*","&","%","#"],"answer":"&"},
+  {"q":"Which operator accesses value from pointer?","options":["&","*","#","@"],"answer":"*"},
+  {"q":"What is recursion?","options":["Loop","Function calling itself","Pointer","Array"],"answer":"Function calling itself"},
+  {"q":"Which memory is used in recursion?","options":["Heap","Stack","ROM","Cache"],"answer":"Stack"},
+  {"q":"Which keyword is used for conditional operator?","options":["?:","if","switch","case"],"answer":"?:"},
+  {"q":"Which operator is NOT logical?","options":["&&","||","!","+"],"answer":"+"},
+  {"q":"Which is correct format specifier for int?","options":["%d","%f","%c","%s"],"answer":"%d"},
+  {"q":"Which is correct format specifier for float?","options":["%d","%f","%c","%s"],"answer":"%f"},
+  {"q":"Which is correct format specifier for char?","options":["%d","%f","%c","%s"],"answer":"%c"},
+  {"q":"Which keyword is used to define constant?","options":["const","define","fixed","var"],"answer":"const"},
+  {"q":"Which statement is used to jump?","options":["goto","break","continue","return"],"answer":"goto"},
+  {"q":"Which operator has lowest precedence?","options":["=","+","*","()"],"answer":"="},
+  {"q":"Which keyword is used in switch?","options":["case","if","loop","goto"],"answer":"case"},
+  {"q":"Which statement ends switch case?","options":["break","stop","exit","return"],"answer":"break"},
+  {"q":"Which is correct file extension of C program?","options":[".cpp",".c",".java",".py"],"answer":".c"}
+]
+
+// 🔀 SHUFFLE
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+// START TEST
+function startTest(){
+
+let reg=document.getElementById("reg").value.trim();
+
+if(!/^[0-9]{16}$/.test(reg)){
+alert("Enter valid 16 digit register number");
+return;
+}
+
+regNumber=reg;
+
+if(localStorage.getItem("exam_"+reg)){
+alert("Already attended");
+return;
+}
+
+beginExam();
+}
+
+// BEGIN
+function beginExam(){
+
+questions=shuffle(allQuestions);
+
+document.getElementById("login").style.display="none";
+document.getElementById("test").style.display="block";
+
+enableAntiCheat();
+startTimer();
+loadQuestion();
+}
+
+// TIMER
+function startTimer(){
+timerInterval=setInterval(()=>{
+timeLeft--;
+
+let min=Math.floor(timeLeft/60);
+let sec=timeLeft%60;
+
+document.getElementById("timer").innerText =
+"Time Left: "+min+"m "+sec+"s";
+
+if(timeLeft<=0){
+submitTest();
+}
+},1000);
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+
+let q=questions[current];
+
+let html="<h3>Question "+(current+1)+" / "+questions.length+"</h3>";
+html+="<p>"+q.q+"</p>";
+
+q.options.forEach(o=>{
+html+=`
+<label class="option">
+<input type="radio" name="opt" value="${o}"> ${o}
+</label>`;
+});
+
+document.getElementById("question").innerHTML=html;
+
+// restore selection
+if(answers[current]){
+document.querySelectorAll('input[name="opt"]').forEach(r=>{
+if(r.value===answers[current]) r.checked=true;
+});
+}
+}
+
+// NEXT
+function next(){
+
+let opt=document.querySelector('input[name="opt"]:checked');
+
+if(!opt){
+alert("Select answer");
+return;
+}
+
+answers[current]=opt.value;
+current++;
+
+if(current>=questions.length){
+submitTest();
+return;
+}
+
+loadQuestion();
+}
+
+// SCORE
+function calculateScore(){
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(answers[i]){
+if(answers[i]===q.answer){
+score+=1;
+}else{
+score-=0.25;
+}
+}
+});
+
+return score.toFixed(2);
+}
+
+// 🔒 ANTI CHEAT
+function enableAntiCheat(){
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+violation=true;
+alert("Tab switch detected!");
+submitTest();
+}
+});
+
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("paste",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{
+if(window.outerWidth - window.innerWidth > 150){
+violation=true;
+submitTest();
+}
+},1000);
+
+}
+
+// CSV
+function downloadCSV(score){
+
+let csv="Register,Score\n";
+csv+=`${regNumber},${score}`;
+
+let blob=new Blob([csv],{type:"text/csv"});
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+a.href=url;
+a.download="result.csv";
+a.click();
+}
+
+// SUBMIT
+function submitTest(){
+
+clearInterval(timerInterval);
+
+let score=calculateScore();
+
+localStorage.setItem("exam_"+regNumber,"done");
+
+document.body.innerHTML="<h2>Submitting...</h2>";
+
+if(API){
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+register:regNumber,
+score:score,
+violation:violation,
+answers:JSON.stringify(answers)
+})
+});
+}
+
+setTimeout(()=>{
+document.body.innerHTML=
+"<h2>Submitted</h2><h3>Score: "+score+"</h3>";
+
+downloadCSV(score);
+},1000);
+}
+
+</script>
+</head>
+
+<body>
+
+<div id="box">
+
+<div id="login">
+<h2>Enter Register Number</h2>
+<input type="text" id="reg" placeholder="16 digit register number">
+<br><br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<div id="test" style="display:none;">
+<div id="timer"></div>
+<div id="question"></div>
+<br>
+<button onclick="next()">Next</button>
+</div>
+
+</div>
+
+</body>
+</html>
